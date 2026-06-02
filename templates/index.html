@@ -686,8 +686,12 @@
             submitBtn.style.opacity = '0.7';
 
             try {
-                // Construct GET URL with URLSearchParams
-                const url = new URL('/ask', window.location.origin);
+                // Construct GET URL with URLSearchParams, supporting direct file:// usage
+                let origin = window.location.origin;
+                if (!origin || origin === 'null' || origin.startsWith('file:')) {
+                    origin = 'http://127.0.0.1:5001';
+                }
+                const url = new URL('/ask', origin);
                 url.searchParams.append('question', question);
 
                 const response = await fetch(url);

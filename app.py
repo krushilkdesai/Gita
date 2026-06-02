@@ -1,8 +1,14 @@
 import os
 import pickle
+import warnings
 import pandas as pd
 from flask import Flask, request, jsonify, render_template
 from sklearn.metrics.pairwise import cosine_similarity
+
+# Suppress sklearn unpickling version warnings
+from sklearn.exceptions import InconsistentVersionWarning
+warnings.filterwarnings("ignore", category=InconsistentVersionWarning)
+
 
 app = Flask(__name__)
 
@@ -37,6 +43,13 @@ def ask_gita(question, top_k=3):
 
     return answers
 
+@app.after_request
+def after_request(response):
+    response.headers.add('Access-Control-Allow-Origin', '*')
+    response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+    response.headers.add('Access-Control-Allow-Methods', 'GET,OPTIONS')
+    return response
+
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -54,4 +67,4 @@ def ask():
         return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5001, debug=True)
